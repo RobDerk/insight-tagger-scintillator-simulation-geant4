@@ -16,8 +16,9 @@
 
 namespace
 {
-    // Returns energy-ascending vectors, as required by G4MaterialPropertyVector
-    bool LoadPDE(const G4String& path,
+    // Reads lines of "wavelength [nm]  value" (one header line) and returns them
+    // energy-ascending, as required by G4MaterialPropertyVector
+    bool LoadWavelengthTable(const G4String& path,
                  std::vector<G4double>& energy,
                  std::vector<G4double>& pde)
     {
@@ -665,7 +666,7 @@ namespace OpticalMaterials
         return ej228;
     }
 
-    // BC-422 (Luxium/Saint-Gobain): equivalent to EJ-232, peak emission 370 nm
+    // BC-422 (Luxium/Saint-Gobain): equivalent to EJ-232
     G4Material* CreateBC422()
     {
         if (auto* existing = G4Material::GetMaterial("BC422", false))
@@ -683,47 +684,48 @@ namespace OpticalMaterials
 
         const auto& photonEnergy = kScintillatorPhotonEnergy;
 
-        // The datasheet only gives the emission maximum (370 nm), not tabulated values.
-        // The spectrum of EJ-232 (same peak, same light output) is reused.
+        // Approximate digitization of the BC-422 emission plot, sampled at the grid wavelengths.
+        // The datasheet only states the emission maximum (370 nm); the digitized peak lies near 376 nm.
+        // These are NOT tabulated manufacturer values.
         const std::vector<G4double> scintSpectrum =
         {
-            0.00002,
-            0.00003,
-            0.0001,
-            0.0002,
-            0.0004,
-            0.001,
-            0.002,
-            0.005,
-            0.01,
-            0.02,
-            0.03,
-            0.06,
-            0.10,
-            0.18,
-            0.30,
-            0.39,
-            0.52,
-            0.60,
-            0.75,
-            0.84,
-            0.82,
-            0.87,
-            1.00,
-            0.90,
-            0.68,
-            0.50,
-            0.52,
-            0.35,
-            0.12,
-            0.08,
-            0.05,
-            0.03,
-            0.018,
-            0.010,
-            0.006,
-            0.003,
-            0.0015
+            0.0,    // 700 nm
+            0.0,    // 675 nm
+            0.0,    // 650 nm
+            0.0,    // 625 nm
+            0.0,    // 600 nm
+            0.0,    // 575 nm
+            0.0,    // 550 nm
+            0.0,    // 525 nm
+            0.0,    // 500 nm
+            0.0,    // 475 nm
+            0.0,    // 460 nm
+            0.068,  // 450 nm
+            0.146,  // 440 nm
+            0.249,  // 430 nm
+            0.365,  // 420 nm
+            0.501,  // 410 nm
+            0.638,  // 400 nm
+            0.711,  // 395 nm
+            0.786,  // 390 nm
+            0.865,  // 385 nm
+            0.951,  // 380 nm
+            0.988,  // 375 nm
+            0.861,  // 370 nm
+            0.668,  // 365 nm
+            0.471,  // 360 nm
+            0.269,  // 355 nm
+            0.089,  // 350 nm
+            0.0,    // 345 nm
+            0.0,    // 340 nm
+            0.0,    // 335 nm
+            0.0,    // 330 nm
+            0.0,    // 325 nm
+            0.0,    // 320 nm
+            0.0,    // 315 nm
+            0.0,    // 310 nm
+            0.0,    // 305 nm
+            0.0     // 300 nm
         };
 
         // Refractive index of polyvinyltoluene-based scintillators; not listed on the page.
@@ -843,7 +845,7 @@ namespace OpticalMaterials
         std::vector<G4double> photonEnergy;
         std::vector<G4double> efficiency;
 
-        if (!LoadPDE(pdeFile, photonEnergy, efficiency))
+        if (!LoadWavelengthTable(pdeFile, photonEnergy, efficiency))
         {
             G4Exception(
                 "OpticalMaterials::CreateIdealPhotonDetectorSurface",
