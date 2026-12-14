@@ -7,8 +7,10 @@
 
 #include "globals.hh"
 
+#include <memory>
 #include <vector>
 
+class ScintillatorDetector;
 class G4VPhysicalVolume;
 class G4LogicalVolume;
 class G4Material;
@@ -85,7 +87,8 @@ class DetectorConstruction final : public G4VUserDetectorConstruction
         G4String fScintLengthUnit = "mm";
         G4String fScintMaterialName = "EJ232";
 
-        G4LogicalVolume* fScintillatorLogical = nullptr;
+        // All scintillators of the setup; the first one is the main scintillator
+        std::vector<std::unique_ptr<ScintillatorDetector>> fScintillators;
 
         std::vector<G4VPhysicalVolume*> fTopCollectors;
         std::vector<G4VPhysicalVolume*> fBottomCollectors;
