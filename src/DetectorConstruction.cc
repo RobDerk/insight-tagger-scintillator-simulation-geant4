@@ -12,6 +12,7 @@
 #include "G4PhysicalConstants.hh"
 #include "G4OpticalSurface.hh"
 #include "G4LogicalBorderSurface.hh"
+#include "G4RotationMatrix.hh"
 
 DetectorConstruction::DetectorConstruction(
     G4double scintLengthY,
@@ -78,6 +79,58 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
         0, 
         checkOverlaps
     );
+
+    //
+    // Detector: Test Scintillator
+    //
+
+    auto* test_scintillator_material = OpticalMaterials::CreateScintillator(fScintMaterialName);
+    // auto* scintillator_material = OpticalMaterials::Saphir_Glass();
+
+    auto rotMatrix = new G4RotationMatrix();
+    rotMatrix->rotateZ(90 * deg);
+        
+    // Scintillator size
+    G4double test_scint_size_x = 7 * mm; // length
+    G4double test_scint_size_y = 0.5 * fScintLengthY; // G4Box takes half-lengths
+    G4double test_scint_size_z = 2 * mm; // thickness
+
+    // Scintillator Solid Box
+    auto test_scintillatorSolid = new G4Box(
+        "scintillatorSolid",
+        test_scint_size_x,
+        test_scint_size_y,
+        test_scint_size_z
+    );
+
+    // Scintialltor Logical Volume
+    auto* test_scintillatorLogical =  new G4LogicalVolume(
+        test_scintillatorSolid,
+        test_scintillator_material,
+        "test_scintillatorLogical"
+    );
+
+    // Scintillator Placement
+    G4double test_scint_place_x0 = 3.5 * mm; 
+    G4double test_scint_place_y0 = 0.0 * mm;
+    G4double test_scint_place_z0 = -6.0 * mm;
+
+    // Scintillator Physical & Placement
+    auto test_scintillatorPhysical = new G4PVPlacement(
+        nullptr,
+        G4ThreeVector(
+            test_scint_place_x0,
+            test_scint_place_y0,
+            test_scint_place_z0
+        ),
+        test_scintillatorLogical,
+        "TestScintillatorPhysical",
+        logicWorld,
+        false,
+        0, 
+        checkOverlaps
+    );
+
 
     //
     // Detector: Scintillator
